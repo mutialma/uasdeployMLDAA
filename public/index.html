@@ -25,7 +25,7 @@
       </svg>
       <div>
         <h1>FaceScan</h1>
-        <p>Pengenalan wajah dengan SVM</p>
+        <p>Pengenalan wajah multi-model</p>
       </div>
     </div>
     <div class="chip" id="chip"><i></i><span>Memeriksa...</span></div>
@@ -34,6 +34,19 @@
   <main class="layout">
     <!-- PANEL INPUT -->
     <section class="panel">
+      <div class="model-row">
+        <label for="modelSelect">Model</label>
+        <div class="select-wrap">
+          <select id="modelSelect" aria-label="Pilih model pengenalan wajah">
+            <option value="svm-baseline">01. SVM Baseline</option>
+            <option value="svm-quickhull">02. SVM QuickHull</option>
+            <option value="svm-weighted-hull">03. SVM Weighted Hull</option>
+            <option value="svm-optimized">04. SVM Optimized</option>
+            <option value="arcface-r50">05. ArcFace R50</option>
+          </select>
+        </div>
+      </div>
+
       <div class="seg" role="tablist" aria-label="Mode input">
         <span class="seg-ind" id="segInd"></span>
         <button class="seg-btn active" role="tab" id="tabUpload" aria-selected="true">

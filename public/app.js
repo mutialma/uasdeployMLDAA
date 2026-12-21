@@ -16,6 +16,7 @@ let threshold = 0.6;
 const $ = (id) => document.getElementById(id);
 const el = {
   seg: document.querySelector(".seg"),
+  modelSelect: $("modelSelect"),
   tabUpload: $("tabUpload"), tabCamera: $("tabCamera"),
   stage: $("stage"), video: $("video"), view: $("view"), overlay: $("overlay"),
   emptyIcon: $("emptyIcon"), emptyTitle: $("emptyTitle"), emptyHint: $("emptyHint"),
@@ -46,9 +47,28 @@ function toast(msg, isErr = false) {
 const toBlob = (canvas) => new Promise((r) => canvas.toBlob(r, "image/jpeg", CFG.JPEG_QUALITY));
 const pct = (v) => Math.round(v * 100) + "%";
 
+function getSelectedModel() {
+  const opt = el.modelSelect.selectedOptions[0];
+  return {
+    id: el.modelSelect.value,
+    name: opt ? opt.textContent : el.modelSelect.value,
+  };
+}
+
 async function loadStatus() {
   try {
     const cfg = await (await fetch("/api/config")).json();
+    if (Array.isArray(cfg.models) && cfg.models.length) {
+      const prev = el.modelSelect.value;
+      el.modelSelect.innerHTML = "";
+      cfg.models.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.name;
+        el.modelSelect.appendChild(opt);
+      });
+      if (cfg.models.some((m) => m.id === prev)) el.modelSelect.value = prev;
+    }
     el.chip.className = "chip " + (cfg.demo ? "demo" : "ok");
     el.chip.querySelector("span").textContent = cfg.demo ? "Mode demo" : "Terhubung ke model";
   } catch {
@@ -57,15 +77,22 @@ async function loadStatus() {
   }
 }
 
+el.modelSelect.onchange = () => {
+  toast("Model aktif: " + getSelectedModel().name);
+};
+
 async function predict(blob) {
+  const selected = getSelectedModel();
   const t0 = performance.now();
   const fd = new FormData();
+  fd.append("model", selected.id);
   fd.append("image", blob, "frame.jpg");
   const resp = await fetch("/api/predict", { method: "POST", body: fd });
   let data = {};
   try { data = await resp.json(); } catch { /* abaikan */ }
   if (!resp.ok) throw new Error(data.error || "Server membalas status " + resp.status);
   data._ms = Math.round(performance.now() - t0);
+  data._modelName = data.modelName || selected.name;
   return data;
 }
 
@@ -94,9 +121,10 @@ function showResult(res) {
   el.rConf.textContent = hasFace ? pct(conf) : "-";
   el.rLabel.className = "name " + (hasFace ? cls : "");
   el.rLabel.textContent = !hasFace ? "Wajah tidak terdeteksi" : known ? res.label : "Tidak dikenali";
+  const modelText = res._modelName ? res._modelName + " · " : "";
   el.rMeta.textContent = hasFace
-    ? (known ? "Cocok dengan data latih" : "Di bawah ambang " + pct(threshold)) + " · " + res._ms + " ms"
-    : "Coba gambar lain dengan wajah yang lebih jelas.";
+    ? modelText + (known ? "Cocok dengan data latih" : "Di bawah ambang " + pct(threshold)) + " · " + res._ms + " ms"
+    : modelText + "Coba gambar lain dengan wajah yang lebih jelas.";
 
   el.rProbs.innerHTML = "";
   if (res.probabilities) {
@@ -164,9 +192,10 @@ function renderHistory() {
   }
   history.forEach((h) => {
     const li = document.createElement("li");
-    li.innerHTML = '<img alt=""><span class="h-name"></span><span class="h-conf"></span>';
+    li.innerHTML = '<img alt=""><div class="h-info"><span class="h-name"></span><span class="h-model"></span></div><span class="h-conf"></span>';
     li.querySelector("img").src = h.thumb;
     li.querySelector(".h-name").textContent = h.name;
+    li.querySelector(".h-model").textContent = h.model || "";
     li.querySelector(".h-conf").textContent = h.conf;
     el.hist.appendChild(li);
   });
@@ -180,6 +209,7 @@ function pushHistory(sourceCanvas, res, info) {
   history.unshift({
     thumb: t.toDataURL("image/jpeg", 0.7),
     name: info.known ? res.label : "Tidak dikenali",
+    model: res._modelName || getSelectedModel().name,
     conf: pct(info.conf),
   });
   history = history.slice(0, CFG.HISTORY_MAX);

@@ -77,6 +77,34 @@ body {
   box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .6);
 }
 
+/* ---------- model selector ---------- */
+.model-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 12px;
+}
+.model-row label {
+  font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); white-space: nowrap;
+}
+.select-wrap { position: relative; flex: 1; max-width: 280px; }
+.select-wrap::after {
+  content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: translateY(-65%) rotate(45deg); pointer-events: none;
+}
+.select-wrap select {
+  width: 100%; appearance: none; -webkit-appearance: none;
+  font: inherit; font-weight: 600; font-size: .9rem; color: var(--text);
+  background: rgba(127, 134, 160, .12); border: 1px solid var(--line); border-radius: 12px;
+  padding: 9px 36px 9px 14px; cursor: pointer; outline: none;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.select-wrap select:hover { background: rgba(127, 134, 160, .18); }
+.select-wrap select:focus-visible {
+  border-color: var(--violet); box-shadow: 0 0 0 3px rgba(124, 92, 255, .25);
+}
+.select-wrap select option { background: var(--panel-solid); color: var(--text); }
+
 /* ---------- segmented tabs ---------- */
 .seg {
   position: relative; display: grid; grid-template-columns: 1fr 1fr;
@@ -215,8 +243,10 @@ input[type=range] { width: 100%; margin: 10px 0 0; accent-color: var(--violet); 
   background: rgba(127, 134, 160, .1); font-size: .85rem;
 }
 #hist img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
-#hist .h-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#hist .h-conf { color: var(--muted); }
+#hist .h-info { flex: 1; min-width: 0; display: grid; }
+#hist .h-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+#hist .h-model { font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hist .h-conf { color: var(--muted); font-weight: 600; }
 #hist .none { background: none; color: var(--muted); padding: 2px 0; }
 
 /* ---------- toast ---------- */
